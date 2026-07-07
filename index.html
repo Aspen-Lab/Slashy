@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slashy — Current vs Aspen's Take</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#131316;
+  --win:#202024;
+  --raise:#2a2a2f;
+  --hover:#26262b;
+  --line:#303036;
+  --line-soft:#2a2a2e;
+  --t-hi:#f2f2f4;
+  --t-mid:#a3a3ad;
+  --t-low:#6e6e78;
+  --brand:#5a5cd6;
+  --brand-soft:rgba(90,92,214,.16);
+  --link:#7d9dff;
+  --sel:rgba(76,124,201,.32);
+  --imp-bg:rgba(224,122,95,.16);
+  --imp-tx:#e8967f;
+  --orange:#e1663f;
+  --blue-check:#4fa0ff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{
+  background:var(--page);color:var(--t-hi);
+  font-family:'Inter',-apple-system,'SF Pro Text','PingFang SC',sans-serif;
+  font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+svg{display:block}
+.ic{width:15px;height:15px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:13px;height:13px}
+.ic.xs{width:11px;height:11px}
+
+.page{max-width:1220px;margin:0 auto;padding:24px 24px 60px}
+
+/* ---------- header + controls ---------- */
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.slogo{width:24px;height:24px;border-radius:6px;background:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+.slogo svg{width:15px;height:15px}
+.bar .ttl{font-size:13.5px;font-weight:600;margin-right:auto}
+.seg{display:flex;background:#1a1a1e;border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}
+.seg button{
+  font-family:inherit;font-size:12px;font-weight:600;color:var(--t-low);
+  background:transparent;border:none;border-radius:6px;padding:5px 13px;cursor:pointer;
+  transition:color .15s,background .15s;white-space:nowrap;
+}
+.seg button:hover{color:var(--t-mid)}
+.seg button.on{background:var(--raise);color:var(--t-hi)}
+.seg button.on.brand{background:var(--brand);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.kbd{
+  font-size:10.5px;color:var(--t-low);background:rgba(255,255,255,.06);
+  border:1px solid var(--line-soft);border-radius:5px;padding:1px 6px;
+}
+
+/* ---------- stage ---------- */
+.stage-outer{position:relative;width:100%}
+.stage-outer.actual{overflow-x:auto;padding-bottom:10px}
+.stage{width:1120px;transform-origin:top left}
+.win{
+  background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);font-size:12.5px;user-select:none;
+}
+.cap{margin-top:12px;font-size:12px;color:var(--t-low);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cap b{color:var(--t-mid);font-weight:600;flex:none}
+.v-current .cap-aspen{display:none}
+.v-aspen .cap-current{display:none}
+body.v-current .cap-aspen{display:none}
+body.v-aspen .cap-current{display:none}
+
+/* ---------- title bar / tabs ---------- */
+.tbar{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-bottom:1px solid var(--line-soft)}
+.lights{display:flex;gap:7px;margin-right:8px}
+.lights i{width:11px;height:11px;border-radius:50%}
+.lights i:nth-child(1){background:#f45b57}
+.lights i:nth-child(2){background:#f5bc3f}
+.lights i:nth-child(3){background:#3ec54b}
+.tab{
+  display:flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:8px;
+  color:var(--t-low);white-space:nowrap;border:1px solid transparent;
+}
+.tab .ttl{max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.tab.active{background:var(--raise);color:var(--t-hi);border-color:var(--line-soft)}
+.tab-plus{color:var(--t-low);padding:6px;border-radius:6px}
+.tabs-cur{display:flex;align-items:center;gap:8px}
+.win.v-aspen .tabs-cur{display:none}
+.vseg{
+  display:none;align-items:center;gap:3px;position:relative;
+  background:#1a1a1e;border:1px solid var(--line);border-radius:9px;padding:3px;
+}
+.win.v-aspen .vseg{display:flex}
+.vopt{display:flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:6px;color:var(--t-low);font-weight:600;font-size:12px}
+.vopt.on{background:var(--raise);color:var(--t-hi)}
+.tbar .sp{flex:1}
+.tb-right{display:none;align-items:center;gap:8px}
+.win.v-aspen .tb-right{display:flex}
+.search-pill{
+  position:relative;display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;min-width:170px;
+  background:#1a1a1e;border:1px solid var(--line);border-radius:8px;color:var(--t-low);
+}
+.search-pill .ph{flex:1;font-size:12px}
+.abtn{
+  display:flex;align-items:center;gap:7px;height:30px;padding:0 12px;
+  background:#1a1a1e;border:1px solid var(--line);border-radius:8px;
+  color:var(--t-mid);font-size:12px;font-weight:600;
+}
+.cbtn{
+  position:relative;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;
+  border-radius:8px;background:var(--brand);color:#fff;font:inherit;font-size:12px;font-weight:600;
+  border:none;cursor:pointer;
+}
+.tb-grp{position:relative;display:flex;align-items:center;gap:2px}
+.tb-ic{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--t-low)}
+.tb-ic:hover{background:var(--hover);color:var(--t-mid)}
+.tb-av{width:24px;height:24px;font-size:10px}
+
+/* ---------- app grid ---------- */
+.app{display:grid;grid-template-columns:200px 306px 1fr 232px;min-height:640px;transition:opacity .18s}
+.app.swap{opacity:.35}
+.win.v-aspen .app{grid-template-columns:172px 306px 1fr 232px}
+.app>*{border-right:1px solid var(--line-soft);padding:12px 10px;min-width:0}
+.app>*:last-child{border-right:none}
+
+/* ---------- sidebar (shared bits) ---------- */
+.side{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.win.v-current .side-aspen,.win.v-current .read-aspen,.win.v-current .ctx-aspen{display:none}
+.win.v-aspen .side-current,.win.v-aspen .read-current,.win.v-aspen .ctx-current{display:none}
+.app>.ctx{border-right:none}
+.av{
+  width:22px;height:22px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:600;color:#fff;
+}
+.av.a{background:var(--orange)}
+.acct{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:6px;color:var(--t-hi);font-weight:600;min-width:0}
+.acct .trunc{flex:1}
+.nav-it{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;color:var(--t-mid)}
+.nav-it:hover{background:var(--hover)}
+.sec-h{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 4px;color:var(--t-low);font-size:11px;font-weight:600}
+.lab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;color:var(--t-mid)}
+.lab:hover{background:var(--hover)}
+.lab.on{background:var(--raise);color:var(--t-hi)}
+.lab .n{color:var(--t-low);font-size:11px}
+.lab .ic{color:var(--t-low)}
+.lab.on .ic{color:var(--t-mid)}
+.lab .lab-nm{flex:1}
+.inbox-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;color:var(--t-mid);min-width:0}
+.inbox-row .av{width:18px;height:18px;font-size:9px}
+.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* aspen-only sidebar pieces */
+.compose-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  height:34px;border-radius:8px;background:var(--brand);color:#fff;
+  font-weight:600;font-size:12.5px;margin:2px 2px 8px;
+}
+.side-foot{
+  margin-top:auto;padding-top:8px;border-top:1px solid var(--line-soft);
+  display:flex;align-items:center;gap:8px;padding:10px 8px 2px;color:var(--t-mid);min-width:0;
+}
+.side-foot .trunc{flex:1;color:var(--t-hi);font-weight:600}
+.side-foot .ic{color:var(--t-low)}
+
+/* ---------- thread list ---------- */
+.list{padding:12px 10px}
+.list-h{display:flex;align-items:center;gap:8px;padding:2px 6px 10px;color:var(--t-hi)}
+.list-h b{font-size:14px;font-weight:700}
+.list-h .n{color:var(--t-low);font-weight:500;font-size:13px}
+.list-h .sp{flex:1}
+.list-h .ic{color:var(--t-low)}
+.day{padding:8px 6px 5px;color:var(--t-low);font-size:11px;font-weight:600}
+.th{display:flex;gap:9px;padding:9px 9px;border-radius:10px;color:var(--t-mid)}
+.th:hover{background:var(--hover)}
+.th.sel{background:var(--raise)}
+.th .av{width:26px;height:26px;font-size:10px;margin-top:1px}
+.th-b{flex:1;min-width:0}
+.th-1{display:flex;align-items:baseline;gap:6px;min-width:0}
+.th-1 .who{color:var(--t-hi);font-weight:600;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex-shrink:1}
+.th-1 .cnt{color:var(--t-low);font-size:11px;flex:none}
+.th-1 .sp{flex:1 0 6px}
+.th-1 .date{color:var(--t-low);font-size:11px;white-space:nowrap;display:flex;align-items:center;gap:5px;flex:none}
+.th-2{color:var(--t-hi);font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.th-3{color:var(--t-low);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.star{fill:#e7b93c;stroke:#e7b93c}
+.reply-ic{color:var(--orange)}
+
+/* ---------- reading pane ---------- */
+.read{padding:12px 18px;display:flex;flex-direction:column;min-width:0}
+.rd-tools{display:flex;align-items:center;gap:12px;color:var(--t-low);padding:2px 0 12px}
+.rd-tools .cnt{font-size:12px;color:var(--t-mid)}
+.rd-tools .sp{flex:1}
+.pill{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--imp-bg);color:var(--imp-tx)}
+.subj{font-size:21px;font-weight:700;letter-spacing:-.2px;padding:2px 0 14px}
+.msg{padding:10px 0 14px;border-bottom:1px solid var(--line-soft)}
+.msg:last-of-type{border-bottom:none}
+.m-h{display:flex;align-items:flex-start;gap:10px}
+.m-h .av{width:30px;height:30px;font-size:11px}
+.m-meta{flex:1;min-width:0}
+.m-1{display:flex;align-items:center;gap:8px;min-width:0}
+.m-1 .who{font-weight:600;color:var(--t-hi);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-1 .sp{flex:1 0 6px}
+.m-1 .date{color:var(--t-low);font-size:11.5px;white-space:nowrap;flex:none}
+.m-1 .ic{color:var(--t-low)}
+.m-2{color:var(--t-low);font-size:11.5px;display:flex;align-items:center;gap:4px;margin-top:1px}
+.m-body{padding:12px 0 0 40px;color:var(--t-hi);font-size:12.5px;line-height:1.65}
+.m-body p{margin:0 0 12px}
+.m-body p:last-child{margin-bottom:0}
+.hl{background:var(--sel);border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.ent{text-decoration:underline;text-decoration-color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+.slink{color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.dchk{color:var(--blue-check)}
+
+/* ---------- context panel ---------- */
+.ctx{padding:12px 12px;font-size:12px;color:var(--t-mid)}
+.ctx-tools{display:flex;align-items:center;gap:10px;justify-content:flex-end;color:var(--t-low);padding-bottom:12px}
+.ctx-tools .on{color:var(--t-hi);background:var(--raise);border-radius:6px;padding:4px}
+.person{display:flex;flex-direction:column;gap:2px;padding-bottom:10px}
+.person .av{width:38px;height:38px;font-size:13px;background:#5d6470;margin-bottom:7px}
+.person .nm{color:var(--t-hi);font-weight:600;font-size:13.5px}
+.person .em{font-size:11.5px;color:var(--t-low)}
+.frow{display:flex;align-items:center;gap:8px;padding:4px 0;color:var(--t-mid);font-size:12px;min-width:0}
+.frow .ic{color:var(--t-low)}
+.in-tag{width:14px;height:14px;border-radius:3px;background:var(--t-low);color:var(--win);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.co-card{border:1px solid var(--line-soft);border-radius:10px;padding:10px;margin:10px 0}
+.co-h{display:flex;gap:9px;align-items:flex-start}
+.co-logo{width:30px;height:30px;border-radius:8px;background:#4176f6;flex:none;color:#fff;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center}
+.co-nm{color:var(--t-hi);font-weight:600;font-size:13px}
+.co-d{font-size:11px;color:var(--t-mid);line-height:1.5;margin-top:6px}
+.co-e{font-size:11px;color:var(--t-low);margin-top:6px}
+.mem-h{display:flex;align-items:center;gap:6px;padding:10px 0 6px;color:var(--t-hi);font-weight:600;font-size:12.5px}
+.mem-h .n{color:var(--t-low);font-weight:500}
+.mem-h .sp{flex:1}
+.mem{border:1px solid var(--line-soft);border-radius:9px;padding:8px 9px;margin:6px 0;font-size:11px;color:var(--t-mid);line-height:1.5}
+.mem .clip{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.chip-s{font-size:10px;color:var(--t-mid);background:rgba(255,255,255,.07);padding:2px 7px;border-radius:5px;white-space:nowrap}
+
+/* ---------- hint bar ---------- */
+.hint{
+  display:flex;align-items:center;justify-content:center;gap:14px;height:34px;
+  border-top:1px solid var(--line-soft);color:var(--t-low);font-size:11.5px;position:relative;
+}
+.hint kbd{font-family:inherit;font-size:10.5px;color:var(--t-mid);background:rgba(255,255,255,.07);border:1px solid var(--line-soft);border-radius:5px;padding:1px 6px}
+.hint .x{position:absolute;right:12px;color:var(--t-low)}
+
+/* ---------- change pins（仅 Aspen 版可见） ---------- */
+.pin{
+  position:absolute;z-index:6;width:20px;height:20px;border-radius:50%;
+  background:var(--brand);color:#fff;font-size:11px;font-weight:700;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.75),0 0 0 4px rgba(90,92,214,.28),0 2px 8px rgba(0,0,0,.45);
+}
+.pin::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--brand);opacity:0;animation:ping 2.8s ease-out infinite}
+.pin[data-mod="m2"]::after{animation-delay:.35s}
+.pin[data-mod="m3"]::after{animation-delay:.7s}
+.pin[data-mod="m4"]::after{animation-delay:1.05s}
+.pin[data-mod="m5"]::after{animation-delay:1.4s}
+@keyframes ping{0%{transform:scale(.8);opacity:.7}70%{transform:scale(1.9);opacity:0}100%{transform:scale(1.9);opacity:0}}
+.pin:hover{background:#7577e6}
+.pin:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pin[data-tip]:hover::before,.pin[data-tip]:focus-visible::before{
+  content:attr(data-tip);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
+  white-space:nowrap;background:#2c2c32;border:1px solid var(--line);color:var(--t-hi);
+  font-size:11px;font-weight:500;padding:5px 9px;border-radius:7px;z-index:9;
+  box-shadow:0 6px 18px rgba(0,0,0,.4);
+}
+.pin.tip-b[data-tip]:hover::before,.pin.tip-b[data-tip]:focus-visible::before{bottom:auto;top:calc(100% + 10px)}
+.win.v-current .pin{display:none}
+.win.pins-off .pin{display:none}
+.tgl{
+  display:flex;align-items:center;gap:7px;font-family:inherit;font-size:12px;font-weight:600;
+  color:var(--t-low);background:#1a1a1e;border:1px solid var(--line);border-radius:9px;
+  padding:6px 13px;cursor:pointer;transition:color .15s;
+}
+.tgl .dot{width:8px;height:8px;border-radius:50%;background:var(--t-low);flex:none;transition:background .15s,box-shadow .15s}
+.tgl:hover{color:var(--t-mid)}
+.tgl.on{color:var(--t-hi)}
+.tgl.on .dot{background:var(--brand);box-shadow:0 0 0 3px rgba(90,92,214,.25)}
+.tgl:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+
+/* ---------- 改动说明 modal ---------- */
+.ovl{
+  position:fixed;inset:0;background:rgba(8,8,10,.62);backdrop-filter:blur(2px);
+  z-index:80;display:none;align-items:center;justify-content:center;padding:20px;
+}
+.ovl.open{display:flex}
+.modal{
+  width:min(460px,100%);background:#232328;border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;
+}
+.ovl.open .modal{animation:pop .16s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.mo-h{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid var(--line-soft)}
+.mo-n{width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.mo-a{font-size:10.5px;font-weight:600;color:var(--t-low)}
+.mo-t{font-size:14px;font-weight:700;color:var(--t-hi);margin-top:1px}
+.mo-x{margin-left:auto;background:none;border:none;color:var(--t-low);cursor:pointer;padding:6px;border-radius:6px}
+.mo-x:hover{background:var(--hover);color:var(--t-hi)}
+.mo-x:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.mo-b{padding:4px 16px 12px}
+.mo-row{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line-soft)}
+.mo-row:first-child{border-top:none}
+.mo-row .k{font-size:11px;font-weight:600;color:var(--t-low);padding-top:2px}
+.mo-row p{font-size:12.5px;color:var(--t-mid);line-height:1.7}
+.mo-row p b{color:var(--t-hi);font-weight:600}
+.mo-f{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line-soft);color:var(--t-low);font-size:11.5px}
+.mo-f .sp{flex:1}
+.mo-nav{background:none;border:1px solid var(--line);border-radius:7px;color:var(--t-mid);font:inherit;font-size:11.5px;font-weight:600;padding:5px 11px;cursor:pointer}
+.mo-nav:hover{background:var(--hover);color:var(--t-hi)}
+.mo-nav:disabled{opacity:.35;cursor:default}
+.mo-nav:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+@media (max-width:640px){.mo-row{grid-template-columns:1fr;gap:3px}}
+
+/* ---------- 阅读窗格 · Aspen 版组件 ---------- */
+.pin[data-mod="m6"]::after{animation-delay:.5s}
+.pin[data-mod="m7"]::after{animation-delay:.95s}
+.pin[data-mod="m8"]::after{animation-delay:1.4s}
+.pin[data-mod="m9"]::after{animation-delay:1.85s}
+.pin[data-mod="m10"]::after{animation-delay:2.2s}
+.in-lab{color:var(--t-low);font-weight:400}
+.pill.sm{font-size:10px;padding:2px 8px;margin-left:9px;vertical-align:3px}
+.done-btn{
+  display:flex;align-items:center;gap:7px;font:inherit;font-size:11.5px;font-weight:600;
+  color:var(--t-hi);background:var(--raise);border:1px solid var(--line);
+  border-radius:7px;padding:4px 10px;cursor:pointer;
+}
+.done-btn .ic{color:#5fd36b}
+.done-btn .kbd{padding:0 5px;font-size:10px}
+.ent2{
+  position:relative;cursor:default;
+  text-decoration:underline;text-decoration-style:dotted;
+  text-decoration-color:rgba(125,157,255,.75);text-underline-offset:3px;text-decoration-thickness:1px;
+}
+.ent2:hover::after{
+  content:attr(data-act);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);
+  white-space:nowrap;background:#2c2c32;border:1px solid var(--line);color:var(--t-hi);
+  font-size:10.5px;font-weight:500;padding:4px 9px;border-radius:7px;z-index:8;
+  box-shadow:0 6px 18px rgba(0,0,0,.4);
+}
+.fu-chip{
+  position:relative;margin-top:14px;display:flex;align-items:center;gap:10px;
+  background:rgba(90,92,214,.10);border:1px solid rgba(90,92,214,.35);
+  border-radius:10px;padding:10px 12px;
+}
+.fu-ic{width:24px;height:24px;border-radius:7px;background:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+.fu-tx{flex:1;font-size:12px;color:var(--t-mid);line-height:1.5;min-width:0}
+.fu-tx b{color:var(--t-hi);font-weight:600}
+.fu-btn{font:inherit;font-size:11.5px;font-weight:600;border-radius:7px;padding:6px 11px;cursor:pointer;border:none;white-space:nowrap}
+.fu-btn.pri{background:var(--brand);color:#fff}
+.fu-btn.gho{background:transparent;color:var(--t-low);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-slash" viewBox="0 0 24 24"><g transform="rotate(18 12 12)" fill="#fff" stroke="none"><rect x="6.1" y="5" width="2.3" height="14" rx="1.15"/><rect x="10.85" y="5" width="2.3" height="14" rx="1.15"/><rect x="15.6" y="5" width="2.3" height="14" rx="1.15"/></g></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M16 2v4M8 2v4M3 9.5h18"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-chd" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-chr" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-chu" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-dcheck" viewBox="0 0 24 24"><path d="M1.5 12.5l4 4L14 7"/><path d="M9.5 15.5l1.5 1.5L22.5 7"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4.5A1.5 1.5 0 019.5 3h5A1.5 1.5 0 0116 4.5V6M19 6l-1 14a2 2 0 01-2 1.8H8A2 2 0 016 20L5 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21.4 11.05l-8.5 8.5a5 5 0 01-7.07-7.07l8.5-8.5a3.5 3.5 0 014.95 4.95l-8.5 8.5a2 2 0 01-2.83-2.83l7.8-7.78"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 00-4-4H4"/></symbol>
+    <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M15 17l5-5-5-5"/><path d="M4 18v-2a4 4 0 014-4h12"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M6 20v-6M12 20V4M18 20v-9"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M22 7l-10 6.5L2 7"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7.5 12h9M10.5 18h3"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8" cy="11" r="2"/><path d="M5.5 16c.5-1.6 4.5-1.6 5 0M14 9.5h4.5M14 13h4.5"/></symbol>
+    <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M7 15h10M6.5 9.5h.01M10 9.5h.01M13.5 9.5h.01M17 9.5h.01M6.5 12.2h.01M10 12.2h.01M13.5 12.2h.01M17 12.2h.01"/></symbol>
+    <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 108.5-8.5c-3.2 0-6 1.8-7.4 4.4"/><path d="M3.5 3.5v4.5H8M12 8v4l2.8 1.8"/></symbol>
+    <symbol id="i-bldg" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10.5 21v-3h3v3"/></symbol>
+    <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17-2.6-2.4-2.6-14.6 0-17z"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M11 7l-5 5 5 5M18 7l-5 5 5 5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M13 7l5 5-5 5M6 7l5 5-5 5"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2.5 3.5L16 11H5"/></symbol>
+    <symbol id="i-ccard" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6 14.5h4"/></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="M7.5 8.5h9M7.5 12h9M7.5 15.5h5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 012-2h3.6l2 2.5h7.4a2 2 0 012 2V17a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <div class="bar">
+    <span class="slogo"><svg><use href="#i-slash"/></svg></span>
+    <span class="ttl">Slashy — current vs Aspen's take</span>
+    <div class="seg" id="ver-seg" role="tablist" aria-label="Version">
+      <button class="on" data-ver="current" role="tab" aria-selected="true">Current</button>
+      <button data-ver="aspen" class="brand" role="tab" aria-selected="false">Aspen's take</button>
+    </div>
+    <div class="seg" id="size-seg" role="tablist" aria-label="Size">
+      <button class="on" data-size="fit" role="tab" aria-selected="true">Fit width</button>
+      <button data-size="actual" role="tab" aria-selected="false">1:1</button>
+    </div>
+    <button class="tgl on" id="pin-tgl" aria-pressed="true"><span class="dot"></span>Pins</button>
+    <span class="kbd">V versions</span>
+    <span class="kbd">P pins</span>
+  </div>
+
+  <div class="stage-outer" id="stage-outer">
+    <div class="stage" id="stage">
+      <div class="win v-current" id="win">
+
+        <!-- ============ title bar / tabs ============ -->
+        <div class="tbar">
+          <span class="lights"><i></i><i></i><i></i></span>
+          <span class="tabs-cur">
+            <span class="tab active"><svg class="ic xs"><use href="#i-mail"/></svg><span class="ttl">Checking In</span><svg class="ic xs"><use href="#i-link"/></svg><svg class="ic xs"><use href="#i-x"/></svg></span>
+            <span class="tab"><svg class="ic xs"><use href="#i-cal"/></svg><span class="ttl">Calendar</span></span>
+            <span class="tab"><svg class="ic xs"><use href="#i-mail"/></svg><span class="ttl">Win more customers with re…</span></span>
+            <span class="tab-plus"><svg class="ic sm"><use href="#i-plus"/></svg></span>
+          </span>
+          <span class="vseg">
+            <span class="vopt on"><svg class="ic xs"><use href="#i-mail"/></svg>Mail</span>
+            <span class="vopt"><svg class="ic xs"><use href="#i-cal"/></svg>Calendar</span>
+            <button class="pin tip-b" data-mod="m3" data-tip="3 · Tabs → fixed views" style="right:-8px;top:-8px" aria-label="Open note 3">3</button>
+          </span>
+          <span class="sp"></span>
+          <span class="tb-right">
+            <span class="search-pill"><svg class="ic sm"><use href="#i-search"/></svg><span class="ph">Search</span><span class="kbd">⌘K</span><button class="pin tip-b" data-mod="m5" data-tip="5 · Search ⌘K in the top bar" style="right:-8px;top:-8px" aria-label="Open note 5">5</button></span>
+            <span class="abtn"><svg class="ic sm" style="color:#9a9cf0"><use href="#i-zap"/></svg>Automations</span>
+            <span style="display:flex;align-items:center;gap:3px"><span class="av a tb-av">A</span><svg class="ic xs" style="color:var(--t-low)"><use href="#i-chd"/></svg></span>
+          </span>
+        </div>
+
+        <div class="app" id="app">
+
+          <!-- ============ sidebar · 现有版本 ============ -->
+          <div class="side side-current">
+            <div class="acct"><span class="av a">A</span><span class="trunc">Aspen Wang</span><svg class="ic xs" style="color:var(--t-low)"><use href="#i-chd"/></svg><svg class="ic sm" style="color:var(--t-low)"><use href="#i-collapse"/></svg></div>
+            <div class="nav-it"><svg class="ic"><use href="#i-pencil"/></svg>Compose</div>
+            <div class="nav-it"><svg class="ic"><use href="#i-search"/></svg>Search</div>
+            <div class="nav-it"><svg class="ic"><use href="#i-cal"/></svg>Calendar</div>
+            <div class="nav-it"><svg class="ic"><use href="#i-gear"/></svg>Settings</div>
+            <div class="nav-it"><svg class="ic"><use href="#i-zap"/></svg>Automations</div>
+
+            <div class="sec-h">Labels <svg class="ic xs"><use href="#i-chd"/></svg></div>
+            <div class="lab on"><span>Important</span><span class="n">8</span></div>
+            <div class="lab"><span>Calendar</span><span class="n">8</span></div>
+            <div class="lab"><span>Billing</span><span class="n">37</span></div>
+            <div class="lab"><span>Newsletter</span><span class="n">33</span></div>
+            <div class="lab"><span>Other</span><span class="n">3277</span></div>
+            <div class="lab" style="color:var(--t-low)"><span>Add label</span><svg class="ic xs"><use href="#i-plus"/></svg></div>
+
+            <div class="sec-h">Mail <svg class="ic xs"><use href="#i-chr"/></svg></div>
+            <div class="sec-h">Inboxes <svg class="ic xs"><use href="#i-chd"/></svg></div>
+            <div class="inbox-row"><span class="av a">A</span><span class="trunc">aspen@helloaxel.c…</span><svg class="ic xs"><use href="#i-check"/></svg></div>
+            <div class="inbox-row" style="color:var(--t-low)"><svg class="ic sm"><use href="#i-plus"/></svg>Add account</div>
+          </div>
+
+          <!-- ============ sidebar · Aspen 优化版 ============ -->
+          <div class="side side-aspen">
+            <div class="compose-btn" style="position:relative"><svg class="ic sm"><use href="#i-pencil"/></svg>Compose<button class="pin" data-mod="m1" data-tip="1 · Compose back in the sidebar" style="right:-9px;top:50%;margin-top:-10px" aria-label="Open note 1">1</button></div>
+
+            <div class="sec-h" style="position:relative">Labels <svg class="ic xs"><use href="#i-chd"/></svg><button class="pin" data-mod="m2" data-tip="2 · Labels: icons + colors" style="right:-9px;top:50%;margin-top:-10px" aria-label="Open note 2">2</button></div>
+            <div class="lab on"><svg class="ic sm" style="color:#e8967f"><use href="#i-flag"/></svg><span class="lab-nm">Important</span><span class="n">8</span></div>
+            <div class="lab"><svg class="ic sm" style="color:#7d9dff"><use href="#i-cal"/></svg><span class="lab-nm">Calendar</span><span class="n">8</span></div>
+            <div class="lab"><svg class="ic sm" style="color:#5fd36b"><use href="#i-ccard"/></svg><span class="lab-nm">Billing</span><span class="n">37</span></div>
+            <div class="lab"><svg class="ic sm" style="color:#d9b36a"><use href="#i-news"/></svg><span class="lab-nm">Newsletter</span><span class="n">33</span></div>
+            <div class="lab"><svg class="ic sm"><use href="#i-folder"/></svg><span class="lab-nm">Other</span><span class="n">3277</span></div>
+            <div class="lab" style="color:var(--t-low)"><svg class="ic sm"><use href="#i-plus"/></svg><span class="lab-nm">Add label</span></div>
+
+            <div class="sec-h" style="position:relative">Inboxes <svg class="ic xs"><use href="#i-chd"/></svg><button class="pin" data-mod="m4" data-tip="4 · Sidebar: destinations only" style="right:-9px;top:50%;margin-top:-10px" aria-label="Open note 4">4</button></div>
+            <div class="inbox-row"><span class="av a">A</span><span class="trunc">aspen@helloaxel.c…</span><svg class="ic xs"><use href="#i-check"/></svg></div>
+            <div class="inbox-row" style="color:var(--t-low)"><svg class="ic sm"><use href="#i-plus"/></svg>Add account</div>
+          </div>
+
+          <!-- ============ thread list（两版一致） ============ -->
+          <div class="list">
+            <div class="list-h"><b>Important</b><span class="n">8</span><span class="sp"></span><svg class="ic sm"><use href="#i-filter"/></svg><svg class="ic sm"><use href="#i-search"/></svg></div>
+
+            <div class="day">Yesterday</div>
+            <div class="th sel">
+              <span class="av" style="background:#5d6470">H</span>
+              <div class="th-b">
+                <div class="th-1"><span class="who">Harsha, me</span><span class="cnt">3</span><span class="sp"></span></div>
+                <div class="th-2">Checking In</div>
+                <div class="th-3">Hey Aspen, No rush at all. Hope you had a good time in Shan…</div>
+              </div>
+            </div>
+
+            <div class="day">Older</div>
+            <div class="th">
+              <span class="av" style="background:#3f8d7c">C</span>
+              <div class="th-b">
+                <div class="th-1"><span class="who">Cat, Hello, me</span><span class="cnt">4</span><span class="sp"></span><span class="date"><svg class="ic xs"><use href="#i-clip"/></svg>Jun 25</span></div>
+                <div class="th-2">Appointment Summary for Burrito</div>
+                <div class="th-3">Thanks you so much. Best, Aspen W Sent with Slashy On Th…</div>
+              </div>
+            </div>
+            <div class="th">
+              <span class="av" style="background:#4b5563">D</span>
+              <div class="th-b">
+                <div class="th-1"><span class="who">Dhruv, me</span><span class="cnt">9</span><span class="sp"></span><span class="date"><svg class="ic xs reply-ic"><use href="#i-reply"/></svg><svg class="ic xs"><use href="#i-bars"/></svg><svg class="ic xs"><use href="#i-clip"/></svg>Jun 17</span></div>
+                <div class="th-2">Personal Slashy Vid (pls open)</div>
+                <div class="th-3">Btw, lmk if you'd wanna talk over imsg :) Sent with Slashy On…</div>
+              </div>
+            </div>
+            <div class="th">
+              <span class="av" style="background:var(--brand);border-radius:8px"><svg style="width:14px;height:14px"><use href="#i-slash"/></svg></span>
+              <div class="th-b">
+                <div class="th-1"><span class="who">Slashy Team</span><span class="sp"></span><span class="date">Jun 10</span></div>
+                <div class="th-2">Welcome to Slashy!</div>
+                <div class="th-3">Hey Aspen, We're very excited to have you on Slashy! Slashy…</div>
+              </div>
+            </div>
+            <div class="th">
+              <span class="av" style="background:#d64b8a">L</span>
+              <div class="th-b">
+                <div class="th-1"><span class="who">Sarah B (Lemonade Team)</span><span class="cnt">2</span><span class="sp"></span><span class="date"><svg class="ic xs star"><use href="#i-star"/></svg>Jun 5</span></div>
+                <div class="th-2">Important Information Required for Your Lemon…</div>
+                <div class="th-3">John Miller (👦🏻) Jun 5, 2026, 15:43 EDT Hi Xiaoyang, John …</div>
+              </div>
+            </div>
+            <div class="th">
+              <span class="av" style="background:#6b4fa0">W</span>
+              <div class="th-b">
+                <div class="th-1"><span class="who">University of Washington Professional &amp; C…</span><span class="sp"></span><span class="date">Jun 3</span></div>
+                <div class="th-2">We're Here for You [ thread::ckj7ZEMVcyKbA…</div>
+                <div class="th-3">Hi Xiaoyang, Thanks for your email and responses. I'm the E…</div>
+              </div>
+            </div>
+            <div class="th">
+              <span class="av" style="background:#8a6d3f">S</span>
+              <div class="th-b">
+                <div class="th-1"><span class="who">Sam from Lugg</span><span class="cnt">2</span><span class="sp"></span><span class="date">Jun 2</span></div>
+                <div class="th-2">how should i contact loggers</div>
+                <div class="th-3">Hello Xiaoyang, I want to quickly check in on this ticket as I h…</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ reading pane · 现有版本 ============ -->
+          <div class="read read-current">
+            <div class="rd-tools">
+              <svg class="ic sm"><use href="#i-chu"/></svg><svg class="ic sm"><use href="#i-chd"/></svg>
+              <span class="cnt">1 of 8</span>
+              <span class="sp"></span>
+              <span class="pill">Important</span>
+              <svg class="ic sm"><use href="#i-trash"/></svg>
+              <svg class="ic sm"><use href="#i-mail"/></svg>
+              <svg class="ic sm"><use href="#i-star"/></svg>
+              <svg class="ic sm"><use href="#i-check"/></svg>
+              <svg class="ic sm"><use href="#i-clock"/></svg>
+            </div>
+
+            <div class="subj">Checking In</div>
+
+            <div class="msg">
+              <div class="m-h">
+                <span class="av" style="background:#5d6470">H</span>
+                <div class="m-meta">
+                  <div class="m-1"><span class="who">Harsha Gaddipati</span><span class="sp"></span><svg class="ic sm" style="color:var(--t-low)"><use href="#i-reply"/></svg><svg class="ic sm" style="color:var(--t-low)"><use href="#i-fwd"/></svg><span class="date">Jun 28, 12:38 PM</span></div>
+                  <div class="m-2">To: me <svg class="ic xs"><use href="#i-chd"/></svg></div>
+                </div>
+              </div>
+              <div class="m-body">
+                <p>Hey Aspen, saw you've been opening Slashy a bunch this week and sent all 3 of your emails through it. You mentioned you were organizing feedback, would love to see it whenever it's ready.</p>
+                <p>Best,<br>Harsha Gaddipati<br>CEO @ Slashy</p>
+              </div>
+            </div>
+
+            <div class="msg">
+              <div class="m-h">
+                <span class="av a">A</span>
+                <div class="m-meta">
+                  <div class="m-1"><span class="who">Aspen Wang</span><svg class="ic sm dchk"><use href="#i-dcheck"/></svg><span class="sp"></span><svg class="ic sm" style="color:var(--t-low)"><use href="#i-reply"/></svg><svg class="ic sm" style="color:var(--t-low)"><use href="#i-fwd"/></svg><span class="date">Jul 6, 09:11 AM</span></div>
+                  <div class="m-2">To: Harsha Gaddipati <svg class="ic xs"><use href="#i-chd"/></svg></div>
+                </div>
+              </div>
+              <div class="m-body">
+                <p>Hi Harsha,</p>
+                <p>Thanks for the nudge. Apologies for the delay on this. I've put together the UX feedback later <span class="ent">today</span> or early <span class="ent">tmr</span>.</p>
+                <p>I've been traveling back to Shanghai for Vacation for <span class="ent">past 10 days</span> and having trouble to visit Claude/Codex.</p>
+                <p>Best,<br>Aspen</p>
+                <p>Sent with <span class="slink">Slashy</span></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ reading pane · Aspen 优化版 ============ -->
+          <div class="read read-aspen">
+            <div class="rd-tools" style="position:relative">
+              <svg class="ic sm"><use href="#i-chu"/></svg><svg class="ic sm"><use href="#i-chd"/></svg>
+              <span class="cnt">1 of 8 <span class="in-lab">in Important</span></span>
+              <span class="sp"></span>
+              <svg class="ic sm"><use href="#i-trash"/></svg>
+              <svg class="ic sm"><use href="#i-mail"/></svg>
+              <svg class="ic sm"><use href="#i-check"/></svg>
+              <svg class="ic sm"><use href="#i-clock"/></svg>
+              <button class="pin" data-mod="m8" data-tip="8 · Verbs-only toolbar" style="right:-9px;top:50%;margin-top:-10px" aria-label="Open note 8">8</button>
+            </div>
+
+            <div class="subj">Checking In<span class="pill sm">Important</span></div>
+
+            <div class="msg">
+              <div class="m-h">
+                <span class="av" style="background:#5d6470">H</span>
+                <div class="m-meta">
+                  <div class="m-1" style="position:relative"><span class="who">Harsha Gaddipati</span><span class="sp"></span><svg class="ic sm" style="color:var(--t-low)"><use href="#i-reply"/></svg><svg class="ic sm" style="color:var(--t-low)"><use href="#i-fwd"/></svg><span class="date" title="Jun 28, 12:38 PM">9 days ago</span><button class="pin" data-mod="m10" data-tip="10 · Relative timestamps" style="right:-9px;top:50%;margin-top:-10px" aria-label="Open note 10">10</button></div>
+                  <div class="m-2">To: me <svg class="ic xs"><use href="#i-chd"/></svg></div>
+                </div>
+              </div>
+              <div class="m-body">
+                <p>Hey Aspen, saw you've been opening Slashy a bunch this week and sent all 3 of your emails through it. You mentioned you were organizing feedback, would love to see it whenever it's ready.</p>
+                <p>Best,<br>Harsha Gaddipati<br>CEO @ Slashy</p>
+              </div>
+            </div>
+
+            <div class="msg">
+              <div class="m-h">
+                <span class="av a">A</span>
+                <div class="m-meta">
+                  <div class="m-1"><span class="who">Aspen Wang</span><svg class="ic sm dchk"><use href="#i-dcheck"/></svg><span class="sp"></span><svg class="ic sm" style="color:var(--t-low)"><use href="#i-reply"/></svg><svg class="ic sm" style="color:var(--t-low)"><use href="#i-fwd"/></svg><span class="date" title="Jul 6, 09:11 AM">Yesterday · 09:11 AM</span></div>
+                  <div class="m-2">To: Harsha Gaddipati <svg class="ic xs"><use href="#i-chd"/></svg></div>
+                </div>
+              </div>
+              <div class="m-body">
+                <p>Hi Harsha,</p>
+                <p style="position:relative">Thanks for the nudge. Apologies for the delay on this. I've put together the UX feedback later <span class="ent2" data-act="Remind me · Add to calendar">today</span> or early <span class="ent2" data-act="Remind me · Add to calendar">tmr</span>.<button class="pin" data-mod="m7" data-tip="7 · Entity intent filtering" style="right:-9px;top:50%;margin-top:-10px" aria-label="Open note 7">7</button></p>
+                <p>I've been traveling back to Shanghai for Vacation for past 10 days and having trouble to visit Claude/Codex.</p>
+                <p>Best,<br>Aspen</p>
+                <p>Sent with <span class="slink">Slashy</span></p>
+              </div>
+            </div>
+
+            <div class="fu-chip">
+              <span class="fu-ic"><svg style="width:14px;height:14px"><use href="#i-slash"/></svg></span>
+              <span class="fu-tx">You told Harsha <b>"later today or early tmr"</b> on Jul 6 — that's <b>today</b>.</span>
+              <button class="fu-btn pri">Draft follow-up</button>
+              <button class="fu-btn gho">Dismiss</button>
+              <button class="pin" data-mod="m6" data-tip="6 · Detect → act loop" style="right:-8px;top:-8px" aria-label="Open note 6">6</button>
+            </div>
+          </div>
+
+          <!-- ============ context panel · 现有版本 ============ -->
+          <div class="ctx ctx-current">
+            <div class="ctx-tools">
+              <svg class="ic sm"><use href="#i-expand"/></svg>
+              <svg class="ic sm"><use href="#i-pencil"/></svg>
+              <svg class="ic sm"><use href="#i-hist"/></svg>
+              <span class="on"><svg class="ic sm"><use href="#i-card"/></svg></span>
+              <svg class="ic sm"><use href="#i-kbd"/></svg>
+            </div>
+
+            <div class="person">
+              <span class="av">HG</span>
+              <span class="nm">Harsha Gaddipati</span>
+              <span class="em">harsha@slashy.com</span>
+            </div>
+            <div class="frow"><svg class="ic sm"><use href="#i-bldg"/></svg><span class="trunc">Slashy (YC S25)</span></div>
+            <div class="frow"><svg class="ic sm"><use href="#i-nav"/></svg><span class="trunc">San Francisco Bay Area</span></div>
+            <div class="frow"><span class="in-tag">in</span>LinkedIn</div>
+
+            <div class="co-card">
+              <div class="co-h">
+                <span class="co-logo">SL</span>
+                <div>
+                  <div class="co-nm">Slashy</div>
+                  <div class="co-d">The AI-native email client: drafts in your voice, follow-up tracking, AI search, meeting prep. Seed-stage.</div>
+                </div>
+              </div>
+              <div class="co-e">9 employees</div>
+            </div>
+            <div class="frow"><span class="in-tag">in</span>LinkedIn</div>
+            <div class="frow"><svg class="ic sm"><use href="#i-globe"/></svg>slashy.com</div>
+
+            <div class="mem-h">Memories <span class="n">(2)</span> <svg class="ic xs" style="color:var(--t-low)"><use href="#i-chd"/></svg><span class="sp"></span><svg class="ic xs" style="color:var(--t-low)"><use href="#i-plus"/></svg></div>
+            <div class="mem"><span class="clip">Dhruv Roongta is with Slashy. Phone: (…</span>
+              <div class="chips"><span class="chip-s">dhruv@slashy.com</span><span class="chip-s">Slashy</span></div>
+            </div>
+            <div class="mem"><span class="clip">Harsha Gaddipati is the CEO of Slashy. He is waiting for U…</span>
+              <div class="chips"><span class="chip-s">harsha@slashy.com</span></div>
+            </div>
+          </div>
+
+          <!-- ============ context panel · Aspen 优化版 ============ -->
+          <div class="ctx ctx-aspen">
+            <div class="ctx-tools">
+              <svg class="ic sm"><use href="#i-expand"/></svg>
+              <svg class="ic sm"><use href="#i-pencil"/></svg>
+              <svg class="ic sm"><use href="#i-hist"/></svg>
+              <span class="on"><svg class="ic sm"><use href="#i-card"/></svg></span>
+              <svg class="ic sm"><use href="#i-kbd"/></svg>
+            </div>
+
+            <div class="sec-h" style="padding:0 0 6px">Contact</div>
+            <div class="person">
+              <span class="av">HG</span>
+              <span class="nm">Harsha Gaddipati</span>
+              <span class="em">harsha@slashy.com</span>
+            </div>
+            <div class="frow"><svg class="ic sm"><use href="#i-bldg"/></svg><span class="trunc">Slashy (YC S25)</span></div>
+            <div class="frow"><svg class="ic sm"><use href="#i-nav"/></svg><span class="trunc">San Francisco Bay Area</span></div>
+            <div class="frow"><span class="in-tag">in</span>LinkedIn</div>
+
+            <div class="mem-h" style="position:relative">Memories <span class="n">(2)</span> <svg class="ic xs" style="color:var(--t-low)"><use href="#i-chd"/></svg><span class="sp"></span><svg class="ic xs" style="color:var(--t-low);margin-right:12px"><use href="#i-plus"/></svg><button class="pin" data-mod="m9" data-tip="9 · Grouped panel, Memories up" style="right:-8px;top:5px" aria-label="Open note 9">9</button></div>
+            <div class="mem"><span class="clip">Dhruv Roongta is with Slashy. Phone: (…</span>
+              <div class="chips"><span class="chip-s">dhruv@slashy.com</span><span class="chip-s">Slashy</span></div>
+            </div>
+            <div class="mem"><span class="clip">Harsha Gaddipati is the CEO of Slashy. He is waiting for U…</span>
+              <div class="chips"><span class="chip-s">harsha@slashy.com</span></div>
+            </div>
+
+            <div class="sec-h" style="padding:12px 0 6px">Company</div>
+            <div class="co-card" style="margin-top:0">
+              <div class="co-h">
+                <span class="co-logo">SL</span>
+                <div>
+                  <div class="co-nm">Slashy</div>
+                  <div class="co-d">The AI-native email client: drafts in your voice, follow-up tracking, AI search, meeting prep. Seed-stage.</div>
+                </div>
+              </div>
+              <div class="co-e">9 employees</div>
+            </div>
+            <div class="frow"><svg class="ic sm"><use href="#i-globe"/></svg>slashy.com</div>
+            <div class="frow"><span class="in-tag">in</span>LinkedIn</div>
+          </div>
+        </div>
+
+        <!-- ============ hint bar ============ -->
+        <div class="hint">
+          <span>Hit <kbd>E</kbd> to mark done</span><span>·</span>
+          <span><kbd>H</kbd> to set a reminder</span><span>·</span>
+          <span><kbd>R</kbd> to reply</span><span>·</span>
+          <span><kbd>⌘K</kbd> more commands</span>
+          <span class="x"><svg class="ic xs"><use href="#i-x"/></svg></span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <span class="cap-current" id="cap-current"><b>Current</b>Calendar wears three identities; functions squat on the sidebar's prime rows; the toolbar mixes nouns with verbs; entity detection misfires; Memories sink to the bottom. Flip to the proposal.</span>
+    <span class="cap-aspen" id="cap-aspen" style="display:none"><b>Proposal</b>Pins <b>1–5</b> = navigation, <b>6–10</b> = reading pane &amp; context panel. Click a pin for the note; ← → walks them. Hover the dotted entities in the body.</span>
+  </div>
+
+</div>
+
+<div class="ovl" id="ovl">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mo-title">
+    <div class="mo-h">
+      <span class="mo-n" id="mo-num">1</span>
+      <div>
+        <div class="mo-a" id="mo-area"></div>
+        <div class="mo-t" id="mo-title"></div>
+      </div>
+      <button class="mo-x" id="mo-x" aria-label="Close"><svg class="ic sm"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="mo-b" id="mo-body"></div>
+    <div class="mo-f">
+      <button class="mo-nav" id="mo-prev">‹ Prev</button>
+      <span class="sp"></span>
+      <span id="mo-step">1 / 10</span>
+      <span class="sp"></span>
+      <button class="mo-nav" id="mo-next">Next ›</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var W = 1120;
+  var outer = document.getElementById('stage-outer');
+  var stage = document.getElementById('stage');
+  var win = document.getElementById('win');
+  var app = document.getElementById('app');
+  var sizeMode = 'fit';
+
+  /* ---- fit / 1:1 ---- */
+  function fit(){
+    if(sizeMode === 'actual'){
+      stage.style.transform = 'none';
+      outer.style.height = 'auto';
+      outer.classList.add('actual');
+      return;
+    }
+    outer.classList.remove('actual');
+    var w = outer.clientWidth;
+    var s = Math.min(1, w / W);
+    stage.style.transform = 'scale(' + s + ')';
+    outer.style.height = (stage.offsetHeight * s) + 'px';
+  }
+  if('ResizeObserver' in window){ new ResizeObserver(fit).observe(outer); }
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  fit();
+
+  /* ---- version toggle ---- */
+  var verBtns = document.querySelectorAll('#ver-seg button');
+  var capC = document.getElementById('cap-current');
+  var capA = document.getElementById('cap-aspen');
+  function setVer(v){
+    win.classList.toggle('v-current', v === 'current');
+    win.classList.toggle('v-aspen', v === 'aspen');
+    verBtns.forEach(function(b){
+      var on = b.getAttribute('data-ver') === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    capC.style.display = v === 'current' ? '' : 'none';
+    capA.style.display = v === 'aspen' ? '' : 'none';
+    app.classList.add('swap');
+    setTimeout(function(){ app.classList.remove('swap'); }, 160);
+    setTimeout(fit, 170);
+  }
+  verBtns.forEach(function(b){
+    b.addEventListener('click', function(){ setVer(b.getAttribute('data-ver')); });
+  });
+
+  /* ---- size toggle ---- */
+  var sizeBtns = document.querySelectorAll('#size-seg button');
+  sizeBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      sizeMode = b.getAttribute('data-size');
+      sizeBtns.forEach(function(x){
+        var on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      fit();
+    });
+  });
+
+  /* ---- 改动说明 modal ---- */
+  var MODS = {
+    m1:{area:'Sidebar · Top', title:'Compose returns to the sidebar as the primary', rows:[
+      ['What changed','Compose goes from one nav row among five to the sidebar\u2019s only solid primary button, sitting above Labels; shortcut C.'],
+      ['Why','Compose is the product\u2019s first verb — it deserves a fixed spot your hand remembers. A top-bar icon is too light; a list row is too flat.'],
+      ['Precedent','Gmail\u2019s Compose, Linear\u2019s New issue, Superhuman\u2019s C: the create action owns a primary button, pressed on top of the navigation.']
+    ]},
+    m2:{area:'Sidebar · Labels', title:'Labels: first screen + icons + owned colors', rows:[
+      ['What changed','With the function rows gone, Labels open the sidebar; every label gets an icon and its own color — Important red, Calendar blue, Billing green, Newsletter amber, Other gray.'],
+      ['Why','A triage product\u2019s core loop is patrolling by label, so the highest-frequency destinations take the best position. Icon + color give scanning two channels — shape and hue — instead of reading every row.'],
+      ['Also','Important\u2019s red matches the Important pill in the reading pane: one entity, one color, traceable across surfaces.']
+    ]},
+    m3:{area:'Top bar · Views', title:'Tabs → a fixed view switcher', rows:[
+      ['What changed','The browser-style tab strip retires; a fixed <b>Mail / Calendar</b> switcher replaces it. Threads open inside the reading pane and never spawn tabs. On the right: Search ⌘K, Automations, avatar — everything has a name, no mystery icons.'],
+      ['Why','Tabs demand management — naming, truncation, closing, accumulation. "Win more customers with re…" is a marketing email squatting on a slot. An email client\u2019s surfaces are few and known; fixed views mean <b>zero management</b>. Useful beats browser-like.'],
+      ['Automations','A core differentiator gets an explicit entry: a labeled button, not an orphan icon. It isn\u2019t a content view like Mail or Calendar, so it stands alone — always one click away.'],
+      ['Also','Calendar\u2019s triple identity ends here: the view lives in the switcher, the category in Labels. There is no third entrance.']
+    ]},
+    m4:{area:'Sidebar · Scope', title:'Sidebar: one verb + pure destinations', rows:[
+      ['What changed','Below Compose, only Labels and Inboxes remain — two groups of places. Search / Calendar / Automations / Settings all move out; width tightens 196 → 172px.'],
+      ['Why','One column answers one question. The single exception goes to Compose — the first verb, in the spot Gmail spent three decades validating. Every other row drops the "place or action?" check.'],
+      ['Also','Settings / account switch / sign out fold into the top-right avatar menu (avatar + ˅); Automations lives in the top bar (see 3).']
+    ]},
+    m5:{area:'Top bar · Global', title:'Search rises to a top-bar ⌘K pill', rows:[
+      ['What changed','The sidebar\u2019s Search row is deleted; a persistent Search ⌘K pill sits in the top bar, pointing at the same command palette as the hint bar\u2019s ⌘K.'],
+      ['Why','AI search is the website\u2019s first selling point, yet its entries were one plain sidebar row plus small print at the bottom — fragmented and underplaced. Search isn\u2019t a place; it\u2019s <b>a mode that covers everything</b>, so it should be globally visible and globally reachable.'],
+      ['Also','The pill teaches its own shortcut: see it once, learn ⌘K.']
+    ]},
+    m6:{area:'Reading pane · Thread footer', title:'Follow-up chip: closing detect → act', rows:[
+      ['What changed','A suggestion chip lands at the bottom of the thread: Slashy quotes your own commitment verbatim and offers <b>Draft follow-up</b> in one tap; Dismiss makes it vanish.'],
+      ['Why','The underlines prove the system <b>already detected</b> "later today or early tmr" as a commitment — yet the interface offers no next step. Detect → act never closes. An AI-native client whose AI is invisible on its highest-traffic screen.'],
+      ['Also','One chip lands three selling points at once: follow-up tracking (the detection), drafts in your voice (the draft), and meeting-prep-grade initiative.']
+    ]},
+    m7:{area:'Reading pane · Body', title:'Entities: intent filtering + own visual language', rows:[
+      ['What changed','"today / tmr" switch to <b>dotted</b> underlines with a hover action chip (try it in the body above); "past 10 days" loses its markup; the real link "Slashy" stays solid blue.'],
+      ['Why','"past 10 days" is a past duration — unschedulable, not a commitment. Marking it means the detector matches date-shaped strings, not intent, and false positives dilute trust. Meanwhile entities and hyperlinks shared one underline: two behaviors, one visual.'],
+      ['Rule','Mark only <b>actionable</b> entities. Dotted = AI recognition, solid = link — never mixed.']
+    ]},
+    m8:{area:'Reading pane · Toolbar', title:'Toolbar: nouns out, verbs only', rows:[
+      ['What changed','The "Important" pill moves to the subject line (nouns with nouns); star is removed; the counter gains context — "1 of 8 <b>in Important</b>". The toolbar stays pure icons.'],
+      ['Why','A toolbar should hold <b>verbs</b>. The pill is metadata sitting mid-action-bar — and you arrived from the Important list anyway, so it\u2019s pure redundancy. And the 8 in "1 of 8" is a list count that reads like message 1 of 8 in this thread.'],
+      ['Also','label / star / done run three parallel importance systems — what does starred-but-not-done even mean? Cut to two: labels for category, done for state. E\u2019s teaching stays in the hint bar and tooltips; no special button in the toolbar.']
+    ]},
+    m9:{area:'Context panel · IA', title:'Context panel: grouped, Memories promoted', rows:[
+      ['What changed','Reordered into <b>Contact / Memories / Company</b>; LinkedIn deduplicated (one for the person, one for the company); Memories rise from the very bottom to directly under the person.'],
+      ['Why','Today the panel is an alternating pile of entity fields: LinkedIn appears twice, person and company attributes interleave with no grouping. And Memories — the most distinctive thing in the product — sink below the fold.'],
+      ['Rule','The panel answers three questions, in order: <b>who is this → what has happened between us → what is their company</b>.']
+    ]},
+    m10:{area:'Reading pane · Time', title:'Relative timestamps', rows:[
+      ['What changed','"Jun 28, 12:38 PM" → "9 days ago"; "Jul 6, 09:11 AM" → "Yesterday · 09:11 AM". Absolute time demotes to hover (title).'],
+      ['Why','The story of this thread is precisely "replied 8 days later" — relative time is the information; absolute time is for verification.'],
+      ['Also','The ✓✓ receipt hugs the name and reads like part of it, and the delivered / read double-check has no legend — noted, untouched in this pass.']
+    ]}
+  };
+  var ORDER = ['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10'];
+  var ovl = document.getElementById('ovl');
+  var moNum = document.getElementById('mo-num');
+  var moArea = document.getElementById('mo-area');
+  var moTitle = document.getElementById('mo-title');
+  var moBody = document.getElementById('mo-body');
+  var moStep = document.getElementById('mo-step');
+  var moPrev = document.getElementById('mo-prev');
+  var moNext = document.getElementById('mo-next');
+  var moX = document.getElementById('mo-x');
+  var moIdx = 0;
+  var lastFocus = null;
+
+  function renderMod(i){
+    moIdx = i;
+    var id = ORDER[i];
+    var m = MODS[id];
+    moNum.textContent = i + 1;
+    moArea.textContent = m.area;
+    moTitle.textContent = m.title;
+    moBody.innerHTML = m.rows.map(function(r){
+      return '<div class="mo-row"><span class="k">' + r[0] + '</span><p>' + r[1] + '</p></div>';
+    }).join('');
+    moStep.textContent = (i + 1) + ' / ' + ORDER.length;
+    moPrev.disabled = i === 0;
+    moNext.disabled = i === ORDER.length - 1;
+  }
+  function openMod(id){
+    lastFocus = document.activeElement;
+    renderMod(ORDER.indexOf(id));
+    ovl.classList.add('open');
+    moX.focus();
+  }
+  function closeMod(){
+    ovl.classList.remove('open');
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.querySelectorAll('.pin[data-mod]').forEach(function(p){
+    p.addEventListener('click', function(){ openMod(p.getAttribute('data-mod')); });
+  });
+  moX.addEventListener('click', closeMod);
+  ovl.addEventListener('click', function(e){ if(e.target === ovl) closeMod(); });
+  moPrev.addEventListener('click', function(){ if(moIdx > 0) renderMod(moIdx - 1); });
+  moNext.addEventListener('click', function(){ if(moIdx < ORDER.length - 1) renderMod(moIdx + 1); });
+
+  /* ---- keyboard: Esc / ← → in modal, V flips version ---- */
+  document.addEventListener('keydown', function(e){
+    if(ovl.classList.contains('open')){
+      if(e.key === 'Escape'){ e.preventDefault(); closeMod(); }
+      else if(e.key === 'ArrowLeft' && moIdx > 0){ e.preventDefault(); renderMod(moIdx - 1); }
+      else if(e.key === 'ArrowRight' && moIdx < ORDER.length - 1){ e.preventDefault(); renderMod(moIdx + 1); }
+      return;
+    }
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    var key = (e.key || '').toLowerCase();
+    if(key === 'v'){
+      setVer(win.classList.contains('v-current') ? 'aspen' : 'current');
+    } else if(key === 'p'){
+      setPins(win.classList.contains('pins-off'));
+    }
+  });
+
+  /* ---- 圆点开关 ---- */
+  var pinTgl = document.getElementById('pin-tgl');
+  function setPins(on){
+    win.classList.toggle('pins-off', !on);
+    pinTgl.classList.toggle('on', on);
+    pinTgl.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  pinTgl.addEventListener('click', function(){ setPins(win.classList.contains('pins-off')); });
+})();
+</script>
+
+</body>
+</html>
